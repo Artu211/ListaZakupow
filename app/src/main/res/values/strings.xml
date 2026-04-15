@@ -1,0 +1,11 @@
+<resources>
+    <string name="app_name">Lista zakupów</string>
+    <string name="hint_product_name">Wpisz nazwę produktu...</string>
+    <string name="hint_quantity">Ilość</string>
+    <string name="add">DODAJ</string>
+    <string name="clear_list">WYCZYŚĆ LISTĘ</string>
+    <string name="error_name">Nazwa produktu nie może być pusta</string>
+    <string name="error_quantity">Ilość musi być większa od 0</string>
+    <string name="dialog_title">Potwierdzenie</string>
+    <string name="dialog_message">Czy na pewno chcesz usunąć wszystkie produkty?</string>
+</resources>
