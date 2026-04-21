@@ -8,4 +8,11 @@
     <string name="error_quantity">Ilość musi być większa od 0</string>
     <string name="dialog_title">Potwierdzenie</string>
     <string name="dialog_message">Czy na pewno chcesz usunąć wszystkie produkty?</string>
+
+    <string-array name="product_categories">
+        <item>Spożywcze</item>
+        <item>Elektronika</item>
+        <item>Chemia</item>
+        <item>Inne</item>
+    </string-array>
 </resources>

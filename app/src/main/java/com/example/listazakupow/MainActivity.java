@@ -1,28 +1,19 @@
 package com.example.listazakupow;
 
-import android.content.ContentValues;
-import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.os.Bundle;
-import android.widget.Button;
-import android.widget.EditText;
-import android.widget.Toast;
-
-import androidx.activity.EdgeToEdge;
+import android.widget.*;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import java.util.ArrayList;
 import java.util.List;
 
 public class MainActivity extends AppCompatActivity {
 
     EditText productNameInput, quantityInput;
+    Spinner spinnerCategory;
     Button addButton, clearButton;
     RecyclerView recyclerView;
 
@@ -37,6 +28,7 @@ public class MainActivity extends AppCompatActivity {
 
         productNameInput = findViewById(R.id.productNameInput);
         quantityInput = findViewById(R.id.quantityInput);
+        spinnerCategory = findViewById(R.id.spinnerCategory);
         addButton = findViewById(R.id.addProductButton);
         clearButton = findViewById(R.id.clearListButton);
         recyclerView = findViewById(R.id.recyclerView);
@@ -47,33 +39,28 @@ public class MainActivity extends AppCompatActivity {
 
         loadProducts();
 
-        adapter = new ProductAdapter(productList);
+        adapter = new ProductAdapter(productList, id -> {
+            SQLiteDatabase db = dbHelper.getWritableDatabase();
+            db.delete("products", "_id=?", new String[]{String.valueOf(id)});
+
+            loadProducts();
+            adapter.updateList(productList);
+        });
+
         recyclerView.setAdapter(adapter);
 
         addButton.setOnClickListener(v -> addProduct());
-
         clearButton.setOnClickListener(v -> showDialog());
     }
 
     private void loadProducts() {
-        productList = new ArrayList<>();
-        SQLiteDatabase db = dbHelper.getReadableDatabase();
-
-        Cursor cursor = db.rawQuery("SELECT * FROM products", null);
-
-        while (cursor.moveToNext()) {
-            productList.add(new Product(
-                    cursor.getInt(0),
-                    cursor.getString(1),
-                    cursor.getInt(2)
-            ));
-        }
-        cursor.close();
+        productList = dbHelper.getAllProducts();
     }
 
     private void addProduct() {
         String name = productNameInput.getText().toString().trim();
         String qtyStr = quantityInput.getText().toString().trim();
+        String category = spinnerCategory.getSelectedItem().toString();
 
         if (name.isEmpty()) {
             Toast.makeText(this, R.string.error_name, Toast.LENGTH_SHORT).show();
@@ -87,11 +74,7 @@ public class MainActivity extends AppCompatActivity {
 
         int quantity = Integer.parseInt(qtyStr);
 
-        SQLiteDatabase db = dbHelper.getWritableDatabase();
-        ContentValues values = new ContentValues();
-        values.put("name", name);
-        values.put("quantity", quantity);
-        db.insert("products", null, values);
+        dbHelper.insertProduct(name, quantity, category);
 
         productNameInput.setText("");
         quantityInput.setText("");
@@ -107,6 +90,7 @@ public class MainActivity extends AppCompatActivity {
                 .setPositiveButton("TAK", (d, i) -> {
                     SQLiteDatabase db = dbHelper.getWritableDatabase();
                     db.delete("products", null, null);
+
                     loadProducts();
                     adapter.updateList(productList);
                 })
